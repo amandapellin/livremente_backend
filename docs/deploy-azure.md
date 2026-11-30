@@ -4,7 +4,7 @@
 > já hospedado na Azure). Atualize a cada mudança relevante de infraestrutura. **Não contém
 > segredos** (connection string, chaves e credenciais ficam em Key Vault / variáveis de
 > ambiente). Alinhado ao estado do código: back-end em **.NET 10 (LTS)**, Database First
-> (sem EF Migrations), serviços de segundo plano e proxy de arquivos (ver `AGENTS.md`).
+> (sem EF Migrations), serviços de segundo plano e proxy de arquivos.
 
 Escopo pensado como **protótipo acadêmico de baixo custo** (TCC), com os pontos de upgrade
 para produção sinalizados em cada passo. O banco já está no **Azure Database for PostgreSQL
@@ -54,7 +54,7 @@ Facilita custo, limpeza e permissões.
 
 ### Passo 2 — Preparar o banco (que já existe)
 
-> **Atenção (correção importante):** apesar do que o `AGENTS.md` sugere em entradas antigas,
+> **Atenção (correção importante):** apesar do que algumas anotações antigas sugeriam,
 > **não existe um conjunto de scripts `docs/sql/issue_*.sql` versionado para "rodar em ordem"**
 > — varrendo todos os commits/branches, o único `.sql` que já existiu é
 > `issue_18_enable_unaccent.sql`, e ele nem está na `main`. O schema foi aplicado direto no
@@ -137,7 +137,7 @@ popular com o Importer, para não misturar dados de teste com a demonstração.
 1. Crie um **App Service Plan Linux B1** e um **Web App**.
 2. **Pilha de runtime: `.NET 10 (LTS)` / Linux.**
    - O código está em **.NET 10** (migrado do 9, que é STS e saiu de suporte). O portal **só
-     oferece .NET 10/11** — por isso a migração; ver a entrada no `AGENTS.md`.
+     oferece .NET 10/11** — por isso a migração.
    - *Pegadinha:* um app .NET 9 *framework-dependent* **não inicia** num stack .NET 10 (procura
      o runtime 9). Com o projeto já em net10, isso está resolvido.
 3. **Configuração obrigatória (Configuration → General settings):**
@@ -181,7 +181,7 @@ popular com o Importer, para não misturar dados de teste com a demonstração.
 > **Entrega real** (usuários reais recebem o e-mail). O Mailtrap **Sandbox** só *captura* e
 > não entrega — não serve para produção. Escolhido o **ACS Email via SDK** (`Email:Provider=Acs`,
 > `AcsEmailSender`): entrega sem domínio próprio e **sem SMTP/registro de app no Entra** —
-> autentica por uma única connection string. Código já implementado (ver `AGENTS.md`).
+> autentica por uma única connection string. Código já implementado.
 
 **Fase 1 — Criar os recursos e o domínio grátis (portal):**
 1. **Email Communication Services** → Criar (RG `livremente-rg`, ex. `livremente-email`; *Data
@@ -310,5 +310,4 @@ ficariam de pé; por isso o **B1 é o piso** recomendado.
 ---
 
 ## 6. Documentos relacionados
-- `AGENTS.md` — contexto do projeto, stack (.NET 10), status por issue (inclui a migração 9→10).
 - `README.md` — setup do banco, execução, e-mail por ambiente.

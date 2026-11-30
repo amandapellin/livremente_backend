@@ -76,7 +76,7 @@ A API sobe, por padrão, em `https://localhost:<porta>` (a porta exata aparece n
 
 ## Principais endpoints
 
-Visão geral por recurso. O Swagger (`/swagger`) é a referência completa e sempre atual; o **status de implementação por issue** (o que já está mergeado vs. em revisão) fica no `AGENTS.md`, seção "Status por issue".
+Visão geral por recurso. O Swagger (`/swagger`) é a referência completa e sempre atual; o **status de implementação por issue** (o que já está mergeado vs. em revisão) é acompanhado no quadro do projeto no GitHub.
 
 | Grupo | Endpoints | Observações |
 |---|---|---|
