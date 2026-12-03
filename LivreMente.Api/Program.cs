@@ -1,6 +1,7 @@
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -14,6 +15,20 @@ using LivreMente.Api.Email;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Hospedagem em container (Koyeb/Render/Cloud Run): escuta na porta injetada via PORT.
+var containerPort = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(containerPort))
+    builder.WebHost.UseUrls($"http://0.0.0.0:{containerPort}");
+
+// Atrás do proxy TLS da plataforma: respeita X-Forwarded-Proto para o esquema https
+// (evita loop de redirecionamento no UseHttpsRedirection e mantém os links corretos).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -152,6 +167,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseCors("FrontendPolicy");
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -176,6 +192,16 @@ app.MapDictionaryEndpoints();
 app.MapShelfEndpoints();
 app.MapRecommendationEndpoints();
 app.MapSupportEndpoints();
+
+// Bootstrap do schema em banco novo (ex.: Neon): cria extensão, enums e tabelas a
+// partir do modelo. Idempotente — não faz nada se o schema já existe. Pode ser
+// desligado com DB_ENSURE_CREATED=false.
+if (!string.Equals(Environment.GetEnvironmentVariable("DB_ENSURE_CREATED"), "false", StringComparison.OrdinalIgnoreCase))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<LivreMenteDbContext>();
+    db.Database.EnsureCreated();
+}
 
 app.Run();
 
