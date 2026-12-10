@@ -49,6 +49,10 @@ public partial class LivreMenteDbContext : DbContext
             .HasPostgresEnum<PublicationSource>("source_enum")
             .HasPostgresEnum<PublicationType>("type_enum");
 
+        // Extensão usada na busca por título/autor (EF.Functions.Unaccent). Declarada
+        // aqui para que EnsureCreated a crie em banco novo (ex.: Neon).
+        modelBuilder.HasPostgresExtension("unaccent");
+
         modelBuilder.Entity<Annotation>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("annotation_pkey");
